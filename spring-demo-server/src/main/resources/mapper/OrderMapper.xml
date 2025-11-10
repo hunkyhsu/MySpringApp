@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hunkyhsu.springdemo.mapper.OrderMapper">
+
+    <!-- Complex SQL with JOIN, GROUP BY, HAVING -->
+    <update id="update" parameterType="com.hunkyhsu.springdemo.entity.Order">
+        UPDATE order
+        <set>
+            <if test="userId != null">user_id = #{userId}, </if>
+            <if test="payStatus != null">pay_status = #{payStatus}, </if>
+            <if test="amount != null">amount = #{amount}, </if>
+            <if test="remark != null">remark = #{remark}, </if>
+            <if test="createTime != null">create_time = #{createTime}, </if>
+            <if test="updateTime != null">update_time = #{updateTime}, </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

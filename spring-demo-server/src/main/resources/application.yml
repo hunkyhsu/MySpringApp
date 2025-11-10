@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: spring-demo-server
+  profiles:
+    active: dev
+  main:
+    allow-circular-references: true
+  datasource:
+    driver-class-name: ${hunkyhsu.datasource.driver-class-name}
+    url: jdbc:mysql://${hunkyhsu.datasource.host}:${hunkyhsu.datasource.port}/${hunkyhsu.datasource.database}?useSSL=false&serverTimezone=UTC
+    username: ${hunkyhsu.datasource.username}
+    password: ${hunkyhsu.datasource.password}
+
+#Mybatis Configuration
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.hunkyhsu.springdemo.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com:
+      hunkyhsu:
+        mapper: debug
+        service: info
+        controller: info
+
