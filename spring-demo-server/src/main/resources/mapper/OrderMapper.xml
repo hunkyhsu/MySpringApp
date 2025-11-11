@@ -6,7 +6,7 @@
 
     <!-- Complex SQL with JOIN, GROUP BY, HAVING -->
     <update id="update" parameterType="com.hunkyhsu.springdemo.entity.Order">
-        UPDATE order
+        UPDATE orders
         <set>
             <if test="userId != null">user_id = #{userId}, </if>
             <if test="payStatus != null">pay_status = #{payStatus}, </if>

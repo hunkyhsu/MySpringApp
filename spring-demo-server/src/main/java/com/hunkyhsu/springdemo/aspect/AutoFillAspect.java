@@ -2,7 +2,6 @@ package com.hunkyhsu.springdemo.aspect;
 
 import com.hunkyhsu.springdemo.annotation.AutoFill;
 import com.hunkyhsu.springdemo.constant.AutoFillConstant;
-import com.hunkyhsu.springdemo.context.BaseContext;
 import com.hunkyhsu.springdemo.enumeration.OperationType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -15,22 +14,20 @@ import org.aspectj.lang.reflect.MethodSignature;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 
+/**
+ * The type Auto fill aspect.
+ */
 @Aspect
 @Component
 @Slf4j
 public class AutoFillAspect {
-    /**
-     * 切入点
-     */
+
     @Pointcut("execution(* com.hunkyhsu.springdemo.mapper.*.*(..)) && @annotation(com.hunkyhsu.springdemo.annotation.AutoFill)")
     public void autoFillPointcut() {}
 
-    /**
-     * 前置通知
-     */
     @Before("autoFillPointcut()")
     public void autoFill(JoinPoint joinPoint) throws NoSuchMethodException {
-        log.info("开始进行公共字段的自动填充...");
+        log.info("Starting auto-fill common fields...");
 
         // 1. 获取到当前被拦截的方法所使用的数据库操作类型
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
@@ -44,7 +41,7 @@ public class AutoFillAspect {
 
         // 3. 准备赋值的数据
         LocalDateTime now = LocalDateTime.now();
-        Long currentId = BaseContext.getCurrentId();
+        //Long currentId = BaseContext.getCurrentId();
 
         // 4. 根据当前不同的数据库操作类型，通过反射来对相应的数据进行赋值
         if (operationType == OperationType.INSERT) {

@@ -5,6 +5,9 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * The type User.
+ */
 @Getter
 @Setter
 @Builder
@@ -12,7 +15,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @ToString(exclude = {"password", "phone"})
 @EqualsAndHashCode(exclude = "password")
-//Entity representing the users table
 public class User {
     private Long id;
     private String username;

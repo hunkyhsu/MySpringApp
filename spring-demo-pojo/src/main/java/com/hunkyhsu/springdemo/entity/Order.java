@@ -6,6 +6,9 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * The type Order.
+ */
 @Data
 @Builder
 @NoArgsConstructor

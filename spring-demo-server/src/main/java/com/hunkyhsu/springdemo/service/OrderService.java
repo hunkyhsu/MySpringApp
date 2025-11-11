@@ -16,20 +16,42 @@ public class OrderService {
         this.orderMapper = orderMapper;
     }
 
+    /**
+     * Gets all orders.
+     *
+     * @return the all orders
+     */
     public List<Order> getAllOrders() {
-        return orderMapper.findAll();
+        return orderMapper.getAllOrders();
     }
 
+    /**
+     * Gets order by id.
+     *
+     * @param id the id
+     * @return the order by id
+     */
     public Order getOrderById(Long id) {
-        return orderMapper.findById(id);
+        return orderMapper.findOrderById(id);
     }
 
+    /**
+     * Create order.
+     *
+     * @param orderDTO the order dto
+     */
     public void createOrder(OrderDTO orderDTO) {
         Order order = new Order();
         BeanUtils.copyProperties(orderDTO, order);
         orderMapper.insert(order);
     }
 
+    /**
+     * Update order.
+     *
+     * @param id       the id
+     * @param orderDTO the order dto
+     */
     public void updateOrder(Long id, OrderDTO orderDTO) {
         Order order = new Order();
         BeanUtils.copyProperties(orderDTO, order);
@@ -37,6 +59,11 @@ public class OrderService {
         orderMapper.update(order);
     }
 
+    /**
+     * Delete order.
+     *
+     * @param id the id
+     */
     public void deleteOrder(Long id) {
         orderMapper.delete(id);
     }

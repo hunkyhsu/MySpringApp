@@ -3,6 +3,9 @@ package com.hunkyhsu.springdemo.dto;
 import com.hunkyhsu.springdemo.enumeration.Gender;
 import lombok.*;
 
+/**
+ * The type User DTO.
+ */
 @Getter
 @Setter
 @Builder
