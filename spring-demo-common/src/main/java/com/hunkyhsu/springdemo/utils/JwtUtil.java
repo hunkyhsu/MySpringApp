@@ -2,6 +2,7 @@ package com.hunkyhsu.springdemo.utils;
 
 import com.hunkyhsu.springdemo.constant.JwtClaimsConstant;
 import com.hunkyhsu.springdemo.properties.JwtProperties;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 @Component
+@Slf4j
 public class JwtUtil {
     private static JwtProperties jwtProperties;
 
@@ -21,7 +23,7 @@ public class JwtUtil {
      * Generate token string using claims.
      *
      * @param username the username
-     * @param claims the claims
+     * @param claims the claims, Need UserID & Role
      * @return the string
      */
     public static String generateToken(String username, Map<String, Object> claims) {
@@ -32,20 +34,20 @@ public class JwtUtil {
         return Jwts.builder()
                 .setSubject(username)
                 .setClaims(claims)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
+                .setIssuedAt(new Date())
                 .setExpiration(new Date(expiration))
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
 
     /**
-     * Extract username string.
+     * Extract username.
      *
      * @param token the token
-     * @return the string
+     * @return the user ID
      */
-    public String extractUsername(String token){
-        return extractFromClaims(token, Claims::getSubject);
+    public Long extractUsername(String token){
+        return Long.parseLong(extractFromClaims(token, Claims::getSubject));
     }
 
     /**
@@ -57,6 +59,7 @@ public class JwtUtil {
     public Date extractExpiration(String token){
         return extractFromClaims(token, Claims::getExpiration);
     }
+
 
     /**
      * Extract one specif claim from claims.
@@ -77,7 +80,7 @@ public class JwtUtil {
      * @param token the token
      * @return the claims
      */
-    public static Claims parseToken(String token){
+    public Claims parseToken(String token) throws JwtException {
         return Jwts.parserBuilder()
                 .setSigningKey(jwtProperties.getAdminSecretKey().getBytes(StandardCharsets.UTF_8))
                 .build()
@@ -86,14 +89,7 @@ public class JwtUtil {
     }
 
 
-    /**
-     * Validate token.
-     *
-     * @param token the token
-     * @return the boolean
-     */
-    public boolean validateToken(String token, String username) {
-        final String usernameToken = extractUsername(token);
-        return (usernameToken.equals(username));
+    public void validateToken(String token) {
+        parseToken(token);
     }
 }

@@ -1,7 +1,11 @@
 package com.hunkyhsu.springdemo.controller;
 
 import com.github.pagehelper.PageInfo;
+import com.hunkyhsu.springdemo.dto.UserLoginDTO;
 import com.hunkyhsu.springdemo.result.Result;
+import com.hunkyhsu.springdemo.utils.JwtUtil;
+import com.hunkyhsu.springdemo.vo.UserLoginVO;
+import com.hunkyhsu.springdemo.constant.JwtClaimsConstant;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hunkyhsu.springdemo.dto.UserDTO;
@@ -11,7 +15,9 @@ import com.hunkyhsu.springdemo.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/admin/users")
@@ -23,6 +29,23 @@ public class UserController {
 
     public UserController(UserService userService) {
         this.userService = userService;
+    }
+
+    @PostMapping("/login")
+    public Result<UserLoginVO> login(@RequestBody UserLoginDTO userLoginDTO) {
+        log.info("User Login: {}", userLoginDTO);
+        User user = userService.login(userLoginDTO);
+        // After login, generate the JWT
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(JwtClaimsConstant.USER_ID, user.getId());
+        claims.put(JwtClaimsConstant.ROLES, "admin");
+        String token = JwtUtil.generateToken(user.getUsername(), claims);
+        UserLoginVO userLoginVO = UserLoginVO.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .token(token)
+                .build();
+        return Result.success(userLoginVO);
     }
 
     @PostMapping
@@ -69,10 +92,5 @@ public class UserController {
         log.info("Page: {}, PageSize: {}", userPageQueryDTO.getPage(), userPageQueryDTO.getPageSize());
         return Result.success(userService.pageQuery(userPageQueryDTO));
     }
-
-//    @GetMapping("/high-payers")
-//    public List<User> getHighPayers(@RequestParam Double minAmount) {
-//        return userService.getHighPayingUsers(minAmount);
-//    }
 
 }

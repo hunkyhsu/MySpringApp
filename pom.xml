@@ -25,10 +25,15 @@
         <mysql.version>8.2.0</mysql.version>
         <mybatis.version>3.0.5</mybatis.version>
         <lombok.version>1.18.22</lombok.version>
-        <aspectj>1.9.4</aspectj>
-        <pagehelper>2.1.1</pagehelper>
-        <knife4j>4.4.0</knife4j>
-        <jjwt>0.11.5</jjwt>
+        <aspectj.version>1.9.4</aspectj.version>
+        <pagehelper.version>2.1.1</pagehelper.version>
+        <knife4j.version>4.4.0</knife4j.version>
+        <jjwt.version>0.11.5</jjwt.version>
+        <security.version>3.5.7</security.version>
+        <websocket.version>3.4.2</websocket.version>
+        <redis.version>3.1.5</redis.version>
+        <jasondatabind.version>2.15.2</jasondatabind.version>
+        <jasondatatype.version>2.9.0</jasondatatype.version>
     </properties>
 
     <dependencyManagement>
@@ -59,41 +64,66 @@
             <dependency>
                 <groupId>org.aspectj</groupId>
                 <artifactId>aspectjrt</artifactId>
-                <version>${aspectj}</version>
+                <version>${aspectj.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.aspectj</groupId>
                 <artifactId>aspectjweaver</artifactId>
-                <version>${aspectj}</version>
+                <version>${aspectj.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.pagehelper</groupId>
                 <artifactId>pagehelper-spring-boot-starter</artifactId>
-                <version>${pagehelper}</version>
+                <version>${pagehelper.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-                <version>${knife4j}</version>
+                <version>${knife4j.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-api</artifactId>
-                <version>${jjwt}</version>
+                <version>${jjwt.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-impl</artifactId>
-                <version>${jjwt}</version>
+                <version>${jjwt.version}</version>
                 <scope>runtime</scope>
             </dependency>
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-jackson</artifactId>
-                <version>${jjwt}</version>
+                <version>${jjwt.version}</version>
                 <scope>runtime</scope>
             </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-security</artifactId>
+                <version>${security.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-websocket</artifactId>
+                <version>${websocket.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-data-redis</artifactId>
+                <version>${redis.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jasondatabind.version}</version>
+            </dependency>
 
+            <dependency>
+                <groupId>com.fasterxml.jackson.datatype</groupId>
+                <artifactId>jackson-datatype-jsr310</artifactId>
+                <version>${jasondatatype.version}</version>
+            </dependency>
 
 
 

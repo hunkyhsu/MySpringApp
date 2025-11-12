@@ -1,58 +1,70 @@
 package com.hunkyhsu.springdemo.interceptor;
 
 import com.hunkyhsu.springdemo.context.BaseContext;
-import com.hunkyhsu.springdemo.properties.JwtProperties;
 import com.hunkyhsu.springdemo.utils.JwtUtil;
 import com.hunkyhsu.springdemo.constant.JwtClaimsConstant;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+
+import java.io.IOException;
+import java.util.Collections;
 
 @Slf4j
 @Component
-public class JwtInterceptor {
+public class JwtInterceptor extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
-    private static JwtProperties jwtProperties;
 
     public JwtInterceptor(JwtUtil jwtUtil) {
         this.jwtUtil = jwtUtil;
     }
 
-    /**
-     * Pre handle boolean.
-     *
-     * @param request  the request
-     * @param response the response
-     * @param handler  the handler
-     * @return the boolean
-     * @throws Exception the exception
-     */
-    public boolean filterInternal(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        //判断当前拦截到的是Controller的方法还是其他资源
-        if (!(handler instanceof HandlerMethod)) {
-            //当前拦截到的不是动态方法，直接放行
-            return true;
-        }
 
-        //1、从请求头中获取令牌
-        String token = request.getHeader(jwtProperties.getAdminTokenName());
+    @Override
+    public void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
 
-        //2、校验令牌
-        try {
-            log.info("jwt校验:{}", token);
-            Claims claims = JwtUtil.parseToken(token);
-            Long empId = Long.valueOf(claims.get(JwtClaimsConstant.USER_ID).toString());
-            log.info("当前员工id：", empId);
-            BaseContext.setCurrentId(empId);
-            //3、通过，放行
-            return true;
-        } catch (Exception ex) {
-            //4、不通过，响应401状态码
-            response.setStatus(401);
-            return false;
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            log.info("JWT Validation: {}", token);
+            try{
+                jwtUtil.validateToken(token);
+                Claims claims = jwtUtil.parseToken(token);
+                String username = claims.getSubject();
+
+                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+                        username, null, Collections.emptyList());
+                // attach the request metadata to the token
+                authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+
+                // set thread id as user id
+                Long userId = Long.valueOf(claims.get(JwtClaimsConstant.USER_ID).toString());
+                BaseContext.setCurrentId(userId);
+            }catch (ExpiredJwtException e){
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.getWriter().write("Expired Token");
+                log.warn("Expired Token");
+            }catch (JwtException e){
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.getWriter().write("Invalid Token");
+                log.warn("Invalid Token");
+            }
+
         }
+        filterChain.doFilter(request, response);
+
+
     }
 }

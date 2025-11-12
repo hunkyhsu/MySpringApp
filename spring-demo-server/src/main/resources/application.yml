@@ -13,6 +13,13 @@ spring:
     url: jdbc:mysql://${hunkyhsu.datasource.host}:${hunkyhsu.datasource.port}/${hunkyhsu.datasource.database}?useSSL=false&serverTimezone=UTC
     username: ${hunkyhsu.datasource.username}
     password: ${hunkyhsu.datasource.password}
+  data:
+    redis:
+      host: ${hunkyhsu.redis.host}
+      port: ${hunkyhsu.redis.port}
+      password: ${hunkyhsu.redis.password}
+      database: 0
+
 
 #Mybatis Configuration
 mybatis:

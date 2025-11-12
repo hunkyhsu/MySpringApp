@@ -2,23 +2,49 @@ package com.hunkyhsu.springdemo.service;
 
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.hunkyhsu.springdemo.constant.MessageConstant;
 import com.hunkyhsu.springdemo.dto.UserDTO;
+import com.hunkyhsu.springdemo.dto.UserLoginDTO;
 import com.hunkyhsu.springdemo.dto.UserPageQueryDTO;
 import com.hunkyhsu.springdemo.entity.User;
+import com.hunkyhsu.springdemo.exception.BaseException;
 import com.hunkyhsu.springdemo.mapper.UserMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @Service
 public class UserService {
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
     public UserService(UserMapper userMapper) {
         this.userMapper = userMapper;
+        this.passwordEncoder = new BCryptPasswordEncoder();
+    }
+
+    public User login(UserLoginDTO userLoginDTO) {
+        String username = userLoginDTO.getUsername();
+        String password = userLoginDTO.getPassword();
+
+        User user = userMapper.getUserByUsername(username);
+
+        if (user == null) {
+            log.warn("Login failed: user not found - username: {}", username);
+            throw new BaseException(MessageConstant.ACCOUNT_NOT_FOUND);
+        }
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            log.warn("Login failed: password error - username: {}", username);
+            throw new BaseException(MessageConstant.PASSWORD_ERROR);
+        }
+        log.info("Login successful - username: {}, userId: {}", username, user.getId());
+        return user;
     }
 
     /**
@@ -52,6 +78,9 @@ public class UserService {
     public void createUser(UserDTO userDTO) {
         User user = new User();
         BeanUtils.copyProperties(userDTO, user);
+        // encode the password
+        String encodePassword = passwordEncoder.encode(userDTO.getPassword());
+        user.setPassword(encodePassword);
         userMapper.insert(user);
     }
 
